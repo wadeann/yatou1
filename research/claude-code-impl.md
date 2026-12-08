@@ -66,7 +66,7 @@ tools/<Name>Tool/           40+ 工具族
 - `AgentDefinition`（`tools/AgentTool/loadAgentsDir.ts:76-132`）字段：`tools/disallowedTools/model/effort/permissionMode/mcpServers/hooks/maxTurns/skills/initialPrompt/memory/background/isolation/omitClaudeMd`，另有 `requiredMcpServers/color`。**没有** per-agent `autoCompactWindow`（只有全局 env）。
 - 工具子集：三张表叠加（`constants/tools.ts`）：所有 agent 禁 TaskOutput/PlanMode/AskUserQuestion/TaskStop/递归 Agent；async agent 仅允许读/搜/编辑/Skill/ToolSearch 等；in-process teammate 额外允许任务板与 SendMessage（`agentToolUtils.ts:99-260`）。
 - 执行：前台超过 120s 自动转后台；后台返回 `async_launched + outputFile`；`TaskOutput` 阻塞轮询（默认 30s、最大 600s）；`TaskStatus = pending/running/completed/failed/killed`（`Task.ts:15-20`、`AgentTool.tsx:73`）。
-- 协调者模式：主线程只保留 Agent/TaskStop/SendMessage/SyntheticOutput，worker 用 async 允许表（`coordinatorMode.ts:52`、`utils/toolPool.ts:28`）。
+- 协调者模式：主线程只保留 Agent/TaskStop/SendMessage/SyntheticOutput，worker 用 async 允许表（`coordinator/coordinatorMode.ts:52`、`utils/toolPool.ts:28`）。
 - 团队工具：TeamCreate/TeamDelete、SendMessage、TaskCreate/Get/List/Update/Stop、ScheduleCron、Sleep、RemoteTrigger（`tools/`）。
 
 ## 7. 会话、重建与 DAG
@@ -116,7 +116,7 @@ tools/<Name>Tool/           40+ 工具族
 12. **记忆管线**：AutoMem/TeamMem、memory snapshot、extractMemories、autoDream 夜间蒸馏、secret scanner（`services/{SessionMemory,extractMemories,autoDream}`、`memdir`）。强化 3.17。
 13. **技能条件激活**：`paths:` frontmatter 命中后才激活；从被读写文件向上发现 `.claude/skills`；列表预算为窗口 1%、单条 250 字符（`loadSkillsDir.ts:660+`、`SkillTool/prompt.ts:18-50`）。强化 3.9。
 14. **插件清单与热重载**：commands/agents/skills/hooks/outputStyles/mcpServers/lspServers；插件设置作最低基底；`userConfig` 注入 env。强化 3.8。
-15. **编译期 feature flag + 运行时门控**：`feature()` 内联 DCE，GrowthBook `tengu_*` 运行时开关，env kill switch（`utils/feature.ts`、199+ 文件命中）。强化 3.12/3.11。
+15. **编译期 feature flag + 运行时门控**：`feature()` 内联 DCE，GrowthBook `tengu_*` 运行时开关，env kill switch（`bun:bundle` 的 `feature()`，199+ 文件命中）。强化 3.12/3.11。
 16. **远程/桥接安全子集**：`isBridgeSafeCommand()` 挡住 `local-jsx`、`prompt` 放行、`local` 白名单；权限请求可经 bridge 往返（`commands.ts:672-676`、`remote/RemoteSessionManager.ts`）。强化 3.10。
 17. **模型看门狗与降级**：90s 空闲超时、30s stall 记录、流式失败降级为非流式（64k 上限）（`claude.ts:1868-1950,2308-2330,3354`）。强化 3.2。
 
