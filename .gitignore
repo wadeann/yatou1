@@ -1,0 +1,8 @@
+# Source snapshots and third-party code are not part of this repository.
+sources/**
+!sources/README.md
+!sources/fetch-sources.sh
+
+# Editor / OS noise
+.DS_Store
+*.swp
